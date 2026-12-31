@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1026" />
+  <title>Gửi eiuu — Chúc mừng năm mới</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='14' width='56' height='36' rx='6' fill='%23f6e9d5' stroke='%23d8bfa0' stroke-width='2'/%3E%3Cpath d='M4 18l28 19L60 18' fill='none' stroke='%23d8bfa0' stroke-width='2'/%3E%3Ccircle cx='32' cy='34' r='8' fill='%23a62f42'/%3E%3Cpath d='M32 37.8l-3.6-3.3a2.3 2.3 0 013.2-3.3l.4.4.4-.4a2.3 2.3 0 013.2 3.3z' fill='%23fde8ea'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Bầu trời pháo hoa đêm giao thừa -->
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+  <div class="sky-glow" aria-hidden="true"></div>
+  <div class="stars-layer" aria-hidden="true"></div>
+
+  <!-- Nút nhỏ góc trên: bật/tắt pháo hoa -->
+  <button
+    type="button"
+    id="toggle-fireworks"
+    class="sky-control"
+    aria-pressed="true"
+    aria-label="Tắt hoặc bật pháo hoa"
+    title="Pháo hoa"
+  >
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+    </svg>
+    <span class="sky-control-text">Pháo hoa</span>
+  </button>
+
+  <main class="stage" id="stage">
+    <!-- Bức thư ở giữa màn hình -->
+    <section class="envelope-scene" id="envelope-scene" aria-label="Bức thư chúc mừng năm mới">
+      <button
+        type="button"
+        class="envelope-btn"
+        id="envelope-btn"
+        aria-expanded="false"
+        aria-controls="letter-overlay"
+        aria-label="Ấn để mở bức thư"
+      >
+        <span class="envelope-shadow" aria-hidden="true"></span>
+        <span class="envelope" id="envelope" aria-hidden="true">
+          <!-- Mặt sau phong bì -->
+          <span class="env-back"></span>
+
+          <!-- Tờ thư ló lên khi nắp mở -->
+          <span class="env-paper">
+            <span class="env-paper-lines">
+              <span class="env-paper-greeting">Helloo eiuu ạ!</span>
+              <span class="env-paper-line"></span>
+              <span class="env-paper-line short"></span>
+              <span class="env-paper-line"></span>
+              <span class="env-paper-line shorter"></span>
+            </span>
+          </span>
+
+          <!-- Hai cánh bên & nắp dưới -->
+          <span class="env-front-left"></span>
+          <span class="env-front-right"></span>
+          <span class="env-front-bottom"></span>
+
+          <!-- Nắp trên xoay 3D -->
+          <span class="env-flap">
+            <span class="env-flap-outer"></span>
+            <span class="env-flap-inner"></span>
+          </span>
+
+          <!-- Dấu sáp hình trái tim -->
+          <span class="wax-seal">
+            <span class="wax-ring"></span>
+            <svg class="wax-heart" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20.6l-1.2-1.1C5.9 15 3 12.3 3 8.9 3 6.2 5.1 4.2 7.7 4.2c1.5 0 3 .7 4.3 2 1.3-1.3 2.8-2 4.3-2C18.9 4.2 21 6.2 21 8.9c0 3.4-2.9 6.1-7.8 10.6L12 20.6z" />
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <p class="hint" id="hint">
+        <span class="hint-main">Có một bức thư gửi eiuu</span>
+        <span class="hint-sub">Chạm vào bức thư để mở nhé</span>
+      </p>
+    </section>
+
+    <!-- Cửa sổ đọc thư -->
+    <div
+      class="letter-overlay"
+      id="letter-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="letter-greeting"
+      aria-hidden="true"
+    >
+      <div class="letter-backdrop" id="letter-backdrop"></div>
+
+      <article class="letter-card" id="letter-card">
+        <button
+          type="button"
+          class="letter-close"
+          id="letter-close"
+          aria-label="Đóng thư"
+          title="Đóng thư"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <div class="letter-scroll" id="letter-scroll">
+          <div class="letter-ornament-top" aria-hidden="true">
+            <span class="orn-line"></span>
+            <svg class="orn-heart" viewBox="0 0 24 24">
+              <path d="M12 20.6l-1.2-1.1C5.9 15 3 12.3 3 8.9 3 6.2 5.1 4.2 7.7 4.2c1.5 0 3 .7 4.3 2 1.3-1.3 2.8-2 4.3-2C18.9 4.2 21 6.2 21 8.9c0 3.4-2.9 6.1-7.8 10.6L12 20.6z" />
+            </svg>
+            <span class="orn-line"></span>
+          </div>
+
+          <h1 class="letter-greeting" id="letter-greeting">Helloo eiuu ạ!</h1>
+
+          <div class="letter-body">
+            <p>Vậy là năm mới đã đến ròi!!! Vậy là anh với eiuu đã yêu nhau được hơn 2 năm ròi (cụ thể là 2 năm và 1 ngày). Thật tiếc là đêm nay anh với eiu không được đi ngắm pháo hoa cùng với nhau. Chắc mom eiu cũng lo lắng cho eiu thoii.</p>
+
+            <p>Anh cũng xin lỗi eiu rất nhiều, mình yêu nhau 2 năm ròi mà anh lại chưa đến thưa hỏi bố mẹ eiu được lần nào. Hứa hẹn nhiều nhưng cũng chưa quyết tâm được lần nào. Eiu chắc cũng tủi thân lắm. Nhiều lúc anh cũng suy nghĩ là phải có một hôm nào đó đến nhà eiu, nhưng mà anh cũng hơi nhát, sợ giao tiếp và cũng sợ không biết phải ứng xử thế nào. Năm mới đến rồi, anh sẽ quyết tâm hơn, nếu eiu xem hôm nào gần nhất anh có thể đến thưa hỏi bố mẹ eiu được thì anh sẽ sẵn sàng.</p>
+
+            <p>Anh cũng chưa có hôm nào lên Thái Nguyên thăm eiu được. Đây thực sự là lỗi anh rất lớn. Anh xin chân thành xin lỗi eiu nhiều ạ. Anh đúng là chả quyết đoán, chả quyết tâm gì eiu nhỉ. Những dòng vừa rồi là lời hối lỗi chân thành của anh tới eiu ạ. Nhiều lúc anh cũng tự nghĩ sao eiu vẫn yêu anh được vậy. Anh cảm ơn eiu rất nhiều ạ.</p>
+
+            <p>Thoi năm mới mình cùng hướng tới những điều vui hơn nhaaa. Chúc eiu kì thi sắp tới thi thật tốt, thật nhiều may mắn. Chúc eiu ngày càng xinh đẹp hơn, tươi vui hơn nhaaa. Chúc eiu và anh sẽ bên nhau lâu thật lâu, hai chúng mình sẽ cùng nhau cố gắng hơn nữa nhaaa.</p>
+
+            <p class="letter-signature">Anh yêu em nhiều nhiều nhiều lắm ạ.</p>
+          </div>
+
+          <div class="letter-footer">
+            <div class="letter-wax-mini" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 20.6l-1.2-1.1C5.9 15 3 12.3 3 8.9 3 6.2 5.1 4.2 7.7 4.2c1.5 0 3 .7 4.3 2 1.3-1.3 2.8-2 4.3-2C18.9 4.2 21 6.2 21 8.9c0 3.4-2.9 6.1-7.8 10.6L12 20.6z" />
+              </svg>
+            </div>
+            <button type="button" class="fold-btn" id="fold-btn">Gấp thư lại</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Container cho hiệu ứng trái tim/ánh sáng bay khi mở thư -->
+  <div class="burst-layer" id="burst-layer" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,814 @@
+:root {
+  --bg-top: #120b1e;
+  --bg-mid: #23122f;
+  --bg-bottom: #180f24;
+  --gold: #f0c987;
+  --gold-soft: rgba(240, 201, 135, 0.45);
+  --rose: #e38da3;
+  --paper-light: #fcf6ea;
+  --paper-base: #f5e9d4;
+  --paper-shade: #e8d5b7;
+  --paper-deep: #d7bf9b;
+  --ink: #3c2a24;
+  --ink-soft: #6e5248;
+  --wax-light: #c84457;
+  --wax-mid: #9e293c;
+  --wax-dark: #6d1828;
+  --env-w: min(86vw, 410px);
+  --env-h: calc(var(--env-w) * 0.65);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  min-height: 100dvh;
+}
+
+body {
+  position: relative;
+  overflow: hidden;
+  font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f9efe3;
+  background: radial-gradient(ellipse at 50% 105%, #3d1d3a 0%, var(--bg-mid) 40%, var(--bg-top) 85%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.letter-open {
+  overflow: hidden;
+}
+
+/* ---------- Bầu trời & Pháo hoa ---------- */
+#fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.sky-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 50% 52%, rgba(240, 178, 135, 0.14), transparent 70%),
+    radial-gradient(35% 30% at 20% 25%, rgba(227, 141, 163, 0.08), transparent 70%),
+    radial-gradient(35% 30% at 82% 28%, rgba(240, 201, 135, 0.08), transparent 70%);
+}
+
+.stars-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff6e6 60%, transparent),
+    radial-gradient(1px 1px at 26% 12%, #ffe3d8 60%, transparent),
+    radial-gradient(1.5px 1.5px at 42% 22%, #fff8eb 60%, transparent),
+    radial-gradient(1px 1px at 64% 14%, #ffdcb8 60%, transparent),
+    radial-gradient(1.3px 1.3px at 78% 20%, #fff6e6 60%, transparent),
+    radial-gradient(1px 1px at 90% 34%, #ffe8ee 60%, transparent),
+    radial-gradient(1.2px 1.2px at 18% 42%, #fff6e6 60%, transparent),
+    radial-gradient(1px 1px at 8% 68%, #ffdcb8 60%, transparent),
+    radial-gradient(1.4px 1.4px at 88% 72%, #fff6e6 60%, transparent),
+    radial-gradient(1px 1px at 34% 82%, #ffe3d8 60%, transparent),
+    radial-gradient(1.2px 1.2px at 72% 86%, #fff8eb 60%, transparent),
+    radial-gradient(1px 1px at 56% 7%, #fff6e6 60%, transparent),
+    radial-gradient(1px 1px at 84% 52%, #ffdcb8 60%, transparent),
+    radial-gradient(1px 1px at 15% 88%, #ffe8ee 60%, transparent);
+  animation: twinkle 6s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.45; }
+  100% { opacity: 0.85; }
+}
+
+.sky-control {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid rgba(240, 201, 135, 0.28);
+  border-radius: 999px;
+  background: rgba(28, 16, 40, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(252, 239, 221, 0.9);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease, transform 0.2s ease;
+}
+
+.sky-control:hover {
+  background: rgba(45, 24, 58, 0.75);
+  border-color: rgba(240, 201, 135, 0.55);
+}
+
+.sky-control:active {
+  transform: scale(0.96);
+}
+
+.sky-control[aria-pressed="false"] {
+  opacity: 0.58;
+}
+
+.sky-control:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ---------- Sân khấu trung tâm ---------- */
+.stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.envelope-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+}
+
+body.letter-open .envelope-scene {
+  opacity: 0;
+  transform: scale(0.92) translateY(18px);
+  pointer-events: none;
+}
+
+/* ---------- Bức thư 3D CSS ---------- */
+.envelope-btn {
+  position: relative;
+  border: 0;
+  padding: 16px 8px 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  perspective: 1200px;
+  outline: none;
+}
+
+.envelope-btn:focus-visible .envelope {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 26px 55px rgba(8, 2, 14, 0.65);
+}
+
+.envelope-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--env-w) * 0.88);
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(6, 1, 12, 0.65) 0%, transparent 72%);
+  filter: blur(4px);
+  transition: transform 0.5s ease, opacity 0.5s ease;
+  animation: floatShadow 4.6s ease-in-out infinite;
+}
+
+.envelope {
+  position: relative;
+  display: block;
+  width: var(--env-w);
+  height: var(--env-h);
+  border-radius: 10px;
+  transform-style: preserve-3d;
+  animation: floatEnv 4.6s ease-in-out infinite;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  box-shadow:
+    0 22px 48px rgba(8, 2, 14, 0.58),
+    0 0 60px rgba(240, 190, 140, 0.14);
+}
+
+.envelope-btn:hover .envelope {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow:
+    0 30px 60px rgba(8, 2, 14, 0.68),
+    0 0 78px rgba(240, 195, 145, 0.24);
+}
+
+.envelope-btn:hover .envelope-shadow {
+  transform: translateX(-50%) scale(0.94);
+  opacity: 0.72;
+}
+
+@keyframes floatEnv {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes floatShadow {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.9; }
+  50% { transform: translateX(-50%) scale(0.92); opacity: 0.62; }
+}
+
+.envelope.opening {
+  animation: none;
+  transform: translateY(10px) scale(1.01);
+}
+
+/* Mặt sau phong bì */
+.env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(170, 128, 92, 0.04) 0px,
+      rgba(170, 128, 92, 0.04) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    linear-gradient(160deg, #ebd6b8 0%, #dec49e 100%);
+  border: 1px solid rgba(160, 120, 78, 0.25);
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Tờ thư bên trong phong bì */
+.env-paper {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 8%;
+  height: 82%;
+  z-index: 2;
+  border-radius: 6px;
+  background:
+    linear-gradient(180deg, #fffaf1 0%, var(--paper-light) 100%);
+  border: 1px solid rgba(188, 154, 114, 0.32);
+  box-shadow: 0 -2px 12px rgba(72, 42, 24, 0.12);
+  padding: 20px 22px;
+  transform: translateY(0);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
+  overflow: hidden;
+}
+
+.envelope.opening .env-paper {
+  transform: translateY(-48%);
+}
+
+.env-paper-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding-top: 6px;
+}
+
+.env-paper-greeting {
+  font-family: "Dancing Script", "Lora", Georgia, serif;
+  font-size: clamp(18px, 4.6vw, 24px);
+  font-weight: 700;
+  color: #9e293c;
+  margin-bottom: 4px;
+}
+
+.env-paper-line {
+  display: block;
+  width: 82%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(160, 126, 98, 0.35), transparent);
+}
+
+.env-paper-line.short {
+  width: 66%;
+}
+
+.env-paper-line.shorter {
+  width: 50%;
+}
+
+/* Các cánh mặt trước phong bì */
+.env-front-left,
+.env-front-right,
+.env-front-bottom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 10px;
+}
+
+.env-front-left {
+  z-index: 3;
+  clip-path: polygon(0 0, 52% 54%, 0 100%);
+  background: linear-gradient(125deg, #f7ebda 0%, #ebd8bb 100%);
+  filter: drop-shadow(1px 0 0 rgba(166, 130, 88, 0.22));
+}
+
+.env-front-right {
+  z-index: 3;
+  clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+  background: linear-gradient(235deg, #f4e5cf 0%, #e5cfa9 100%);
+  filter: drop-shadow(-1px 0 0 rgba(166, 130, 88, 0.22));
+}
+
+.env-front-bottom {
+  z-index: 4;
+  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  background:
+    linear-gradient(180deg, #faf0e0 0%, #efe0c5 100%);
+  filter: drop-shadow(0 -1px 2px rgba(90, 58, 30, 0.16));
+}
+
+/* Nắp trên xoay 3D */
+.env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 58%;
+  z-index: 5;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.32, 0.08, 0.24, 1), z-index 0s linear 0.22s;
+}
+
+.env-flap-outer,
+.env-flap-inner {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.env-flap-outer {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  background:
+    linear-gradient(180deg, #fdf5e7 0%, #f0dfc2 72%, #e4cda8 100%);
+  filter: drop-shadow(0 5px 8px rgba(72, 42, 22, 0.18));
+}
+
+.env-flap-outer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent 40%, rgba(162, 120, 78, 0.12) 100%);
+}
+
+.env-flap-inner {
+  transform: rotateX(180deg);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 240, 220, 0.18) 0px,
+      rgba(255, 240, 220, 0.18) 6px,
+      transparent 6px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, #d79aa7 0%, #b56c7e 100%);
+}
+
+.envelope.opening .env-flap {
+  transform: rotateX(178deg);
+  z-index: 1;
+}
+
+/* Dấu sáp hình trái tim */
+.wax-seal {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  z-index: 6;
+  width: clamp(56px, 14vw, 68px);
+  height: clamp(56px, 14vw, 68px);
+  transform: translate(-50%, -50%);
+  border-radius: 48% 52% 50% 50% / 51% 48% 52% 49%;
+  background:
+    radial-gradient(circle at 32% 28%, #df6374 0%, var(--wax-light) 28%, var(--wax-mid) 68%, var(--wax-dark) 100%);
+  box-shadow:
+    0 8px 18px rgba(58, 12, 22, 0.48),
+    inset 0 2px 4px rgba(255, 198, 206, 0.45),
+    inset 0 -4px 8px rgba(62, 10, 20, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  animation: sealPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes sealPulse {
+  0%, 100% {
+    box-shadow:
+      0 8px 18px rgba(58, 12, 22, 0.48),
+      0 0 0 0 rgba(226, 114, 134, 0.42),
+      inset 0 2px 4px rgba(255, 198, 206, 0.45),
+      inset 0 -4px 8px rgba(62, 10, 20, 0.52);
+  }
+  50% {
+    box-shadow:
+      0 8px 20px rgba(58, 12, 22, 0.52),
+      0 0 0 11px rgba(226, 114, 134, 0),
+      inset 0 2px 4px rgba(255, 198, 206, 0.52),
+      inset 0 -4px 8px rgba(62, 10, 20, 0.52);
+  }
+}
+
+.wax-ring {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 222, 212, 0.42);
+  box-shadow: inset 0 1px 2px rgba(70, 12, 22, 0.35);
+}
+
+.wax-heart {
+  position: relative;
+  width: 44%;
+  height: 44%;
+  fill: #fbe8e2;
+  filter: drop-shadow(0 1px 1px rgba(72, 14, 24, 0.55));
+}
+
+.envelope-btn:hover .wax-seal {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.envelope.opening .wax-seal {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -62%) scale(1.22);
+}
+
+/* Dòng chữ gợi ý bên dưới phong bì */
+.hint {
+  margin: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.hint-main {
+  font-family: "Dancing Script", "Lora", Georgia, serif;
+  font-size: clamp(24px, 6vw, 31px);
+  font-weight: 600;
+  color: #fcebd2;
+  letter-spacing: 0.01em;
+}
+
+.hint-sub {
+  font-size: 13.5px;
+  font-weight: 300;
+  color: rgba(247, 227, 206, 0.78);
+  letter-spacing: 0.03em;
+  animation: softFade 2.6s ease-in-out infinite;
+}
+
+@keyframes softFade {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 1; }
+}
+
+/* ---------- Hộp thoại nội dung thư ---------- */
+.letter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.42s ease, visibility 0.42s ease;
+}
+
+.letter-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.letter-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 7, 22, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.letter-card {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 640px);
+  max-height: min(88dvh, 780px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.65), transparent 60%),
+    linear-gradient(175deg, #fffaf1 0%, var(--paper-light) 48%, #f3e6cf 100%);
+  color: var(--ink);
+  box-shadow:
+    0 32px 80px rgba(6, 1, 14, 0.68),
+    0 0 0 1px rgba(214, 184, 142, 0.55),
+    inset 0 0 0 8px rgba(255, 250, 240, 0.55),
+    inset 0 0 0 9px rgba(196, 158, 112, 0.24);
+  transform: translateY(38px) scale(0.92);
+  opacity: 0;
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease;
+  overflow: hidden;
+}
+
+.letter-overlay.visible .letter-card {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.letter-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(156, 116, 86, 0.25);
+  background: rgba(252, 245, 232, 0.88);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.letter-close:hover {
+  background: #f2dfc2;
+  color: #7a2130;
+  transform: rotate(90deg);
+}
+
+.letter-close:focus-visible {
+  outline: 2px solid var(--wax-mid);
+  outline-offset: 2px;
+}
+
+.letter-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 44px clamp(24px, 6vw, 52px) 34px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 130, 96, 0.38) transparent;
+}
+
+.letter-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.letter-scroll::-webkit-scrollbar-thumb {
+  background: rgba(168, 130, 96, 0.38);
+  border-radius: 999px;
+}
+
+.letter-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.letter-ornament-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.orn-line {
+  width: 58px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(162, 68, 84, 0.48), transparent);
+}
+
+.orn-heart {
+  width: 16px;
+  height: 16px;
+  fill: var(--wax-mid);
+  opacity: 0.9;
+}
+
+.letter-greeting {
+  margin: 0 0 20px;
+  font-family: "Dancing Script", "Lora", Georgia, serif;
+  font-size: clamp(30px, 7.2vw, 40px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #9e293c;
+  text-align: center;
+}
+
+.letter-body {
+  font-family: "Lora", Georgia, "Times New Roman", serif;
+  font-size: clamp(15.5px, 3.8vw, 17.5px);
+  line-height: 1.88;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.letter-body p {
+  margin: 0 0 18px;
+  text-indent: 1.4em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.letter-overlay.visible .letter-body p {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.letter-overlay.visible .letter-body p:nth-child(1) { transition-delay: 0.14s; }
+.letter-overlay.visible .letter-body p:nth-child(2) { transition-delay: 0.24s; }
+.letter-overlay.visible .letter-body p:nth-child(3) { transition-delay: 0.34s; }
+.letter-overlay.visible .letter-body p:nth-child(4) { transition-delay: 0.44s; }
+.letter-overlay.visible .letter-body p:nth-child(5) { transition-delay: 0.54s; }
+
+.letter-body .letter-signature {
+  margin-top: 26px;
+  margin-bottom: 6px;
+  text-indent: 0;
+  text-align: right;
+  font-family: "Dancing Script", "Lora", Georgia, serif;
+  font-size: clamp(23px, 5.5vw, 29px);
+  font-weight: 700;
+  line-height: 1.38;
+  color: #9e293c;
+}
+
+.letter-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(176, 140, 102, 0.38);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.letter-wax-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d45265, var(--wax-mid) 70%, var(--wax-dark));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(92, 20, 32, 0.26);
+}
+
+.letter-wax-mini svg {
+  width: 15px;
+  height: 15px;
+  fill: #fbe8e2;
+}
+
+.fold-btn {
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(158, 41, 60, 0.32);
+  background: rgba(158, 41, 60, 0.06);
+  color: #8b2234;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.18s ease;
+}
+
+.fold-btn:hover {
+  background: rgba(158, 41, 60, 0.13);
+  border-color: rgba(158, 41, 60, 0.55);
+}
+
+.fold-btn:active {
+  transform: scale(0.97);
+}
+
+.fold-btn:focus-visible {
+  outline: 2px solid var(--wax-mid);
+  outline-offset: 2px;
+}
+
+/* ---------- Hạt trái tim / lấp lánh khi mở thư ---------- */
+.burst-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.burst-particle {
+  position: absolute;
+  will-change: transform, opacity;
+  animation: burstOut var(--dur, 1.3s) cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+
+@keyframes burstOut {
+  0% {
+    transform: translate(-50%, -50%) translate(0, 0) scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(var(--sc, 1)) rotate(var(--rot, 25deg));
+    opacity: 0;
+  }
+}
+
+/* ---------- Responsive cho màn hình nhỏ ---------- */
+@media (max-width: 480px) {
+  .sky-control-text {
+    display: none;
+  }
+
+  .sky-control {
+    padding: 9px;
+  }
+
+  .letter-scroll {
+    padding: 40px 20px 28px;
+  }
+
+  .letter-body p {
+    text-indent: 1em;
+    line-height: 1.82;
+  }
+
+  .letter-close {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ---------- Tôn trọng tùy chọn giảm chuyển động ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stars-layer,
+  .envelope,
+  .envelope-shadow,
+  .wax-seal,
+  .hint-sub {
+    animation: none;
+  }
+
+  .env-flap,
+  .env-paper,
+  .letter-card,
+  .letter-body p,
+  .envelope-scene {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
